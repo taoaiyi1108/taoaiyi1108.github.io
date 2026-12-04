@@ -1,0 +1,131 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v5.18.2"><title>JS 事件循环：宏任务与微任务的执行顺序 · Yongtao</title><meta name="description" content="一段输出为 1 6 2 4 5 3 的代码，把同步任务、微任务、宏任务和事件循环的执行顺序讲清楚。"><link rel="canonical" href="https://taoaiyi1108.github.io/writing/2026-12-04/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f0e0d"><meta property="og:type" content="article"><meta property="og:title" content="JS 事件循环：宏任务与微任务的执行顺序"><meta property="og:description" content="一段输出为 1 6 2 4 5 3 的代码，把同步任务、微任务、宏任务和事件循环的执行顺序讲清楚。"><meta property="og:url" content="https://taoaiyi1108.github.io/writing/2026-12-04/"><meta property="og:site_name" content="Yongtao"><meta property="og:locale" content="zh_CN"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="JS 事件循环：宏任务与微任务的执行顺序"><meta name="twitter:description" content="一段输出为 1 6 2 4 5 3 的代码，把同步任务、微任务、宏任务和事件循环的执行顺序讲清楚。"><!-- 在首帧之前确定主题，避免闪白 --><script>
+  (function () {
+    try {
+      const stored = localStorage.getItem('theme');
+      const dark = stored
+        ? stored === 'dark'
+        : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.classList.toggle('dark', dark);
+    } catch (_) {}
+  })();
+</script><link rel="stylesheet" href="/_astro/_slug_.8lElxe8e.css"></head> <body class="bg-bg text-fg font-sans"> <header class="sticky top-0 z-40 border-b border-line/70 bg-bg/80 backdrop-blur-xl"> <div class="shell flex h-16 items-center justify-between"> <a href="/" class="font-serif text-base tracking-tight text-fg sm:text-[1.15rem]" aria-label="Yongtao 首页"> Yongtao<span class="text-accent">.</span> </a> <nav class="flex items-center gap-0.5 sm:gap-2" aria-label="主导航"> <a href="/writing/" class="rounded-full px-2.5 py-1.5 text-sm transition-colors sm:px-3 text-muted hover:text-fg"> 写作 </a><a href="/life/" class="rounded-full px-2.5 py-1.5 text-sm transition-colors sm:px-3 text-muted hover:text-fg"> 日常 </a><a href="/about/" class="rounded-full px-2.5 py-1.5 text-sm transition-colors sm:px-3 text-muted hover:text-fg"> 关于 </a> <span class="mx-1 hidden h-4 w-px bg-line sm:block"></span> <button id="theme-toggle" type="button" aria-label="切换深浅色模式" class="grid h-8 w-8 place-items-center rounded-full text-muted transition-colors hover:text-fg"> <!-- moon --> <svg class="h-[17px] w-[17px] dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path> </svg> <!-- sun --> <svg class="hidden h-[17px] w-[17px] dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <circle cx="12" cy="12" r="4"></circle> <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"></path> </svg> </button> <script type="module">const e=document.documentElement,c=document.getElementById("theme-toggle");c?.addEventListener("click",()=>{const t=!e.classList.contains("dark");e.classList.toggle("dark",t);try{localStorage.setItem("theme",t?"dark":"light")}catch{}});</script> </nav> </div> </header> <main class="flex-1">  <article class="shell pt-14 sm:pt-20 2xl:max-w-[80rem] 2xl:px-8"> <div class="2xl:grid 2xl:gap-8 2xl:grid-cols-[11rem_minmax(0,48rem)_13rem]"> <aside class="hidden 2xl:block" aria-label="文章信息"> <div class="sticky top-24 border-r border-line pr-6"> <p class="eyebrow">写作</p> <dl class="mt-5 space-y-4"> <div> <dt class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+发布于
+</dt> <dd class="mt-1 text-sm text-fg"> <time datetime="2026-12-04T00:00:00.000Z">2026.12.04</time> </dd> </div>  <div> <dt class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+阅读
+</dt> <dd class="mt-1 text-sm text-fg"> 3 min
+</dd> </div> </dl> <div class="mt-6 border-t border-line pt-5"> <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+标签
+</p> <div class="mt-3 flex flex-wrap gap-2"> <a href="/tags/JavaScript/" class="rounded-full border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:border-accent/50 hover:text-accent"> JavaScript </a><a href="/tags/%E4%BA%8B%E4%BB%B6%E5%BE%AA%E7%8E%AF/" class="rounded-full border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:border-accent/50 hover:text-accent"> 事件循环 </a><a href="/tags/%E5%89%8D%E7%AB%AF/" class="rounded-full border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:border-accent/50 hover:text-accent"> 前端 </a> </div> </div> <a href="/writing/" class="mt-8 inline-flex text-sm text-muted transition-colors hover:text-fg">← 返回写作</a> </div> </aside> <div class="measure 2xl:mx-0 2xl:w-full"> <header class="reveal"> <div class="eyebrow flex flex-wrap items-center gap-2 2xl:hidden"> <span>写作</span> <span class="opacity-40">/</span> <time datetime="2026-12-04T00:00:00.000Z">2026.12.04</time>  </div> <h1 class="mt-5 text-[2rem] font-semibold leading-[1.25] tracking-[-0.025em] text-fg sm:text-[2.6rem] 2xl:mt-0"> JS 事件循环：宏任务与微任务的执行顺序 </h1> <p class="mt-4 text-[1.0625rem] leading-relaxed text-muted"> 一段输出为 1 6 2 4 5 3 的代码，把同步任务、微任务、宏任务和事件循环的执行顺序讲清楚。 </p> <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted 2xl:hidden"> <span>3 min read</span> <span class="h-3 w-px bg-line"></span> <a href="/tags/JavaScript/" class="transition-colors hover:text-accent"> JavaScript </a><a href="/tags/%E4%BA%8B%E4%BB%B6%E5%BE%AA%E7%8E%AF/" class="transition-colors hover:text-accent"> 事件循环 </a><a href="/tags/%E5%89%8D%E7%AB%AF/" class="transition-colors hover:text-accent"> 前端 </a> </div> </header> <div class="mt-12"> <div class="prose reveal reveal-1 min-w-0">  <p>先看一段代码，试着说出输出顺序：</p>
+<pre class="astro-code astro-code-themes github-light-default github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="js"><code><span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">console.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">log</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">1</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">Promise</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">resolve</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">().</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">then</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">function</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> () {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  console.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">log</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">2</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">)</span></span>
+<span class="line"><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">  setTimeout</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">function</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> () {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    console.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">log</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">3</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">)</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  }, </span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">0</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">)</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">})</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">setTimeout</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">function</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> () {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  console.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">log</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">4</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">)</span></span>
+<span class="line"><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">  Promise</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">resolve</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">().</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">then</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">function</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> () {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    console.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">log</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">5</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">)</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  })</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}, </span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">0</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">console.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">log</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">6</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6E7781;--shiki-dark:#8B949E">// 1 6 2 4 5 3</span></span></code></pre>
+<p>在浏览器里跑一遍，控制台的输出是这样：</p>
+<p><img src="/images/blog/2026-12-04/console-order.png" alt="控制台输出顺序：1 6 2 4 5 3"></p>
+<p>答案不是 <code>1 2 3 4 5 6</code>。要理解这个顺序，需要把「同步任务、微任务、宏任务」放到同一条时间线上看。</p>
+<h2 id="执行顺序">执行顺序</h2>
+<p>事件循环每一轮大概是这样：</p>
+<pre class="astro-code astro-code-themes github-light-default github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>同步代码</span></span>
+<span class="line"><span>  -> 清空微任务队列</span></span>
+<span class="line"><span>  -> 取一个宏任务执行</span></span>
+<span class="line"><span>  -> 再清空微任务队列</span></span>
+<span class="line"><span>  -> 取下一个宏任务</span></span>
+<span class="line"><span>  -> ...</span></span></code></pre>
+<p>具体规则：</p>
+<ol>
+<li>同步任务直接执行</li>
+<li>遇到微任务，放进微任务队列</li>
+<li>遇到宏任务，放进宏任务队列</li>
+<li>同步任务执行完</li>
+<li>清空微任务队列</li>
+<li>执行一个宏任务</li>
+<li>这个宏任务执行完，再次清空微任务队列</li>
+<li>进入下一个宏任务</li>
+</ol>
+<p>关键点：<strong>每执行完一个宏任务，都会先把微任务清空，再执行下一个宏任务。</strong></p>
+<h2 id="宏任务与微任务">宏任务与微任务</h2>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>常见来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>宏任务</td>
+<td><code>setTimeout</code>、<code>setInterval</code>、I/O、UI 渲染、用户交互事件（<code>scroll</code>、<code>click</code>、<code>blur</code> 等）</td>
+</tr>
+<tr>
+<td>微任务</td>
+<td><code>Promise.then / catch / finally</code>、<code>queueMicrotask</code>、<code>MutationObserver</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>async/await</code> 也属于微任务：<code>await</code> 后面的代码，会在当前微任务队列里继续执行。</p>
+<h2 id="回到那段代码">回到那段代码</h2>
+<p>第一轮同步代码：</p>
+<ul>
+<li><code>console.log(1)</code> 输出 <code>1</code></li>
+<li><code>Promise.resolve().then(...)</code> 把回调放进微任务队列</li>
+<li><code>setTimeout(..., 0)</code> 把回调 4 放进宏任务队列</li>
+<li><code>console.log(6)</code> 输出 <code>6</code></li>
+</ul>
+<p>同步代码结束，输出：<code>1 6</code></p>
+<p>微任务队列：</p>
+<ul>
+<li>执行 Promise 回调，输出 <code>2</code></li>
+<li>回调里又注册了 <code>setTimeout(3)</code>，它被放进宏任务队列</li>
+</ul>
+<p>此时宏任务队列的顺序是：<code>[4, 3]</code>。注意，3 是在微任务里注册的，所以排在已经存在的 4 后面。</p>
+<p>宏任务 4 执行：</p>
+<ul>
+<li>输出 <code>4</code></li>
+<li>注册一个 Promise 回调 5，进入微任务队列</li>
+</ul>
+<p>宏任务 4 执行完，事件循环先清空微任务：</p>
+<ul>
+<li>输出 <code>5</code></li>
+</ul>
+<p>然后才执行下一个宏任务：</p>
+<ul>
+<li>输出 <code>3</code></li>
+</ul>
+<p>最终顺序：<code>1 6 2 4 5 3</code>。</p>
+<h2 id="为什么-5-在-3-前面">为什么 5 在 3 前面</h2>
+<p>3 是在微任务里注册的，进入宏任务队列时，4 已经在队列里，所以 3 排在 4 后面；而 5 是在宏任务 4 执行期间注册的微任务。</p>
+<p>宏任务 4 执行完，微任务队列会立刻清空，所以 5 先执行；等这一轮微任务清空，才轮到下一个宏任务 3。</p>
+<p>一句话：<strong>微任务永远优先于下一个宏任务。</strong></p>
+<h2 id="几个容易混淆的点">几个容易混淆的点</h2>
+<ul>
+<li><code>setTimeout(fn, 0)</code> 不是「立刻执行」，而是「尽快排到宏任务队列」，前面还有同步代码和微任务</li>
+<li><code>Promise.then</code> 的回调不是同步的；即使 <code>Promise.resolve()</code> 已经是完成状态，回调也会进入微任务队列</li>
+<li>微任务里再注册微任务，会在同一轮里继续执行；如果无限递归，会一直占用主线程，页面没机会渲染</li>
+<li><code>requestAnimationFrame</code> 更接近渲染时机，不要简单当成普通定时器来依赖执行顺序</li>
+<li>不同宿主环境（浏览器、Node.js）的宏任务队列细节略有差异，但「同步 → 微任务 → 宏任务」的主干一致</li>
+</ul>
+<h2 id="小结">小结</h2>
+<ul>
+<li>同步代码先执行</li>
+<li>同步代码结束，清空微任务</li>
+<li>然后执行一个宏任务</li>
+<li>每个宏任务结束后，再次清空微任务</li>
+</ul>
+<p>记住这条循环，再看 <code>Promise</code>、<code>setTimeout</code>、<code>await</code> 混在一起的代码，顺序就不会靠猜了。</p>  </div> </div> <nav class="mt-20 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2" aria-label="文章导航"> <a href="/writing/large-screen-map-offset/" class="group bg-bg p-5 transition-colors hover:bg-surface"> <span class="eyebrow">上一篇</span> <p class="mt-2 text-sm font-medium leading-snug tracking-tight text-fg transition-colors group-hover:text-accent"> 大屏自适应缩放导致地图鼠标焦点偏移问题 </p> </a> <span class="hidden bg-bg p-5 sm:block"></span> </nav> <p class="mt-10"> <a href="/writing/" class="link-underline text-sm text-muted transition-colors hover:text-fg">← 返回全部文章</a> </p> </div> <aside class="fixed left-[calc(50%_+_25rem)] top-24 hidden w-52 xl:block 2xl:static 2xl:left-auto 2xl:top-auto 2xl:w-full"> <nav class="max-h-[calc(100vh_-_8rem)] overflow-y-auto border-l border-line pl-6 2xl:sticky 2xl:top-24" aria-label="目录"> <p class="eyebrow mb-4">本文目录</p> <ul class="space-y-2.5 text-[13px] leading-snug"> <li class> <a href="#执行顺序" class="text-muted transition-colors hover:text-fg"> 执行顺序 </a> </li><li class> <a href="#宏任务与微任务" class="text-muted transition-colors hover:text-fg"> 宏任务与微任务 </a> </li><li class> <a href="#回到那段代码" class="text-muted transition-colors hover:text-fg"> 回到那段代码 </a> </li><li class> <a href="#为什么-5-在-3-前面" class="text-muted transition-colors hover:text-fg"> 为什么 5 在 3 前面 </a> </li><li class> <a href="#几个容易混淆的点" class="text-muted transition-colors hover:text-fg"> 几个容易混淆的点 </a> </li><li class> <a href="#小结" class="text-muted transition-colors hover:text-fg"> 小结 </a> </li> </ul> </nav> </aside> </div> </article>  </main> <footer class="mt-24 border-t border-line"> <div class="shell flex flex-col gap-3 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between"> <p>© 2017–2026 Yongtao</p> <div class="flex items-center gap-5"> <a href="https://github.com/taoaiyi1108" target="_blank" rel="noreferrer noopener" class="transition-colors hover:text-fg">
+GitHub
+</a> <a href="/search/" class="transition-colors hover:text-fg">搜索</a> <span class="hidden text-xs opacity-70 sm:inline">用 Astro 构建</span> </div> </div> </footer> </body></html>

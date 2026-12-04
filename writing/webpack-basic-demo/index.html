@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v5.18.2"><title>手撸一个webpack基础demo · Yongtao</title><meta name="description" content="没事了，搞搞，说不定有不一样的收获"><link rel="canonical" href="https://taoaiyi1108.github.io/writing/webpack-basic-demo/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f0e0d"><meta property="og:type" content="article"><meta property="og:title" content="手撸一个webpack基础demo"><meta property="og:description" content="没事了，搞搞，说不定有不一样的收获"><meta property="og:url" content="https://taoaiyi1108.github.io/writing/webpack-basic-demo/"><meta property="og:site_name" content="Yongtao"><meta property="og:locale" content="zh_CN"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="手撸一个webpack基础demo"><meta name="twitter:description" content="没事了，搞搞，说不定有不一样的收获"><!-- 在首帧之前确定主题，避免闪白 --><script>
+  (function () {
+    try {
+      const stored = localStorage.getItem('theme');
+      const dark = stored
+        ? stored === 'dark'
+        : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.classList.toggle('dark', dark);
+    } catch (_) {}
+  })();
+</script><link rel="stylesheet" href="/_astro/_slug_.8lElxe8e.css"></head> <body class="bg-bg text-fg font-sans"> <header class="sticky top-0 z-40 border-b border-line/70 bg-bg/80 backdrop-blur-xl"> <div class="shell flex h-16 items-center justify-between"> <a href="/" class="font-serif text-base tracking-tight text-fg sm:text-[1.15rem]" aria-label="Yongtao 首页"> Yongtao<span class="text-accent">.</span> </a> <nav class="flex items-center gap-0.5 sm:gap-2" aria-label="主导航"> <a href="/writing/" class="rounded-full px-2.5 py-1.5 text-sm transition-colors sm:px-3 text-muted hover:text-fg"> 写作 </a><a href="/life/" class="rounded-full px-2.5 py-1.5 text-sm transition-colors sm:px-3 text-muted hover:text-fg"> 日常 </a><a href="/about/" class="rounded-full px-2.5 py-1.5 text-sm transition-colors sm:px-3 text-muted hover:text-fg"> 关于 </a> <span class="mx-1 hidden h-4 w-px bg-line sm:block"></span> <button id="theme-toggle" type="button" aria-label="切换深浅色模式" class="grid h-8 w-8 place-items-center rounded-full text-muted transition-colors hover:text-fg"> <!-- moon --> <svg class="h-[17px] w-[17px] dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path> </svg> <!-- sun --> <svg class="hidden h-[17px] w-[17px] dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <circle cx="12" cy="12" r="4"></circle> <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"></path> </svg> </button> <script type="module">const e=document.documentElement,c=document.getElementById("theme-toggle");c?.addEventListener("click",()=>{const t=!e.classList.contains("dark");e.classList.toggle("dark",t);try{localStorage.setItem("theme",t?"dark":"light")}catch{}});</script> </nav> </div> </header> <main class="flex-1">  <article class="shell pt-14 sm:pt-20 2xl:max-w-[80rem] 2xl:px-8"> <div class="2xl:grid 2xl:gap-8 2xl:grid-cols-[11rem_minmax(0,48rem)_13rem]"> <aside class="hidden 2xl:block" aria-label="文章信息"> <div class="sticky top-24 border-r border-line pr-6"> <p class="eyebrow">写作</p> <dl class="mt-5 space-y-4"> <div> <dt class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+发布于
+</dt> <dd class="mt-1 text-sm text-fg"> <time datetime="2021-02-01T17:25:26.000Z">2021.02.01</time> </dd> </div>  <div> <dt class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+阅读
+</dt> <dd class="mt-1 text-sm text-fg"> 2 min
+</dd> </div> </dl> <div class="mt-6 border-t border-line pt-5"> <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+标签
+</p> <div class="mt-3 flex flex-wrap gap-2"> <a href="/tags/webpack/" class="rounded-full border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:border-accent/50 hover:text-accent"> webpack </a> </div> </div> <a href="/writing/" class="mt-8 inline-flex text-sm text-muted transition-colors hover:text-fg">← 返回写作</a> </div> </aside> <div class="measure 2xl:mx-0 2xl:w-full"> <header class="reveal"> <div class="eyebrow flex flex-wrap items-center gap-2 2xl:hidden"> <span>写作</span> <span class="opacity-40">/</span> <time datetime="2021-02-01T17:25:26.000Z">2021.02.01</time>  </div> <h1 class="mt-5 text-[2rem] font-semibold leading-[1.25] tracking-[-0.025em] text-fg sm:text-[2.6rem] 2xl:mt-0"> 手撸一个webpack基础demo </h1> <p class="mt-4 text-[1.0625rem] leading-relaxed text-muted"> 没事了，搞搞，说不定有不一样的收获 </p> <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted 2xl:hidden"> <span>2 min read</span> <span class="h-3 w-px bg-line"></span> <a href="/tags/webpack/" class="transition-colors hover:text-accent"> webpack </a> </div> </header> <div class="mt-12"> <div class="prose reveal reveal-1 min-w-0">  <p>没事了，搞搞，说不定有不一样的收获</p>
+<h3 id="webpack5-基础踩坑记录-代码zip">Webpack5 基础踩坑记录 <a href="https://taoaiyi1108.oss-cn-beijing.aliyuncs.com/post/webpack/webpack-juejin-learn.zip">代码.zip</a></h3>
+<h4 id="dev启动配置">dev启动配置</h4>
+<p>这是<code>webpack4.x</code>的写法，依赖有<code>webpack-cli webpack-dev-server</code></p>
+<pre class="astro-code astro-code-themes github-light-default github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">"start"</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">: </span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">"webpack-dev-server --config webpack.config.js"</span></span></code></pre>
+<p>然而使用<code>webpack5.x</code>构建项目的时候，就会出现这样的错误, <code>Cannot find module 'webpack-cli/bin/config-yargs'</code>, 原因是 webpack-cli与webpack-dev-server版本不兼容；</p>
+<p>解决方法：<a href="https://www.zihanzy.com/articles/305">高手指点</a></p>
+<ul>
+<li>降级webpack-cli，安装<code>webpack-cli 3.*</code> <code>npm install webpack-cli@3 -D</code></li>
+<li>最新的webpack-cli已经包含了webpack-dev-server的功能，其实还是要安装<code>webpack-cli</code>和<code>webpack-dev-server</code>, 不过都是最新的版本，如果在执行 <code>npm i @webpack-cli/serve -D</code>, 前边2个以来，会有提示，直接回车就可以了。完成后启动命令有所改变。</li>
+</ul>
+<pre class="astro-code astro-code-themes github-light-default github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="json"><code><span class="line"><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">"start"</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">: </span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">"webpack serve --config webpack.config.js"</span></span></code></pre>
+<h3 id="webpack-plugin-功能">Webpack-plugin 功能</h3>
+<ul>
+<li><code>clean-webpack-plugin</code> 每次执行npm run build 会发现dist文件夹里会残留上次打包的文件，这里我们推荐一个plugin来帮我们在打包输出前清空文件夹clean-webpack-plugin</li>
+<li><code>autoprefixer</code> css前缀</li>
+<li><code>mini-css-extract-plugin</code> 打包后css从js中抽离出来</li>
+<li><code>extract-text-webpack-plugin</code> <code>webpack4</code>后官方建议使用<code>mini-css-extract-plugin</code></li>
+</ul>
+<h3 id="loader使用技巧-官方文档">Loader使用技巧 <a href="https://webpack.docschina.org/concepts/loaders/#inline">官方文档</a></h3>
+<ul>
+<li>内联方式<code>import Styles from 'style-loader!css-loader?modules!./styles.css';</code></li>
+</ul>
+<h3 id="css-处理">CSS 处理</h3>
+<ul>
+<li><code>postcss-loader</code>配合<code>autoprefixer</code>添加css前缀，处理兼容性</li>
+<li><code>mini-css-extract-plugin</code> 打包后css从js中抽离出来</li>
+</ul>
+<h3 id="用babel转义js文件">用babel转义js文件</h3>
+<ul>
+<li><code>babel-loader</code> <code>babel-core</code>
+<ul>
+<li><code>babel-loader</code>只会将 ES6/7/8语法转换为ES5语法，但是对新api并不会转换 例如(promise、Generator、Set、Maps、Proxy等),此时我们需要借助<code>babel-polyfill</code>来帮助我们转换</li>
+<li>注意 <code>babel-loader</code>与<code>babel-core</code>的版本对应关系</li>
+</ul>
+<ol>
+<li><code>babel-loader</code> 8.x 对应<code>babel-core</code> 7.x</li>
+<li><code>babel-loader</code> 7.x 对应<code>babel-core</code> 6.x</li>
+</ol>
+</li>
+</ul>
+<h3 id="学习地址">学习地址</h3>
+<ul>
+<li>这篇教程写的挺好的，不过有些东西还需要自己的实践踩坑，<a href="https://juejin.cn/post/6844904031240863758">传送门</a></li>
+</ul>
+<h3 id="写在最后">写在最后</h3>
+<ul>
+<li><code>webpack</code>真的是难啃啊</li>
+<li>学好<code>english</code>很重要，不然文档看的你怀疑人生</li>
+</ul>
+<p><img src="https://user-gold-cdn.xitu.io/2019/12/11/16ef406ec8b2c55f?imageslim" alt="webpack 构建结果"></p>  </div> </div> <nav class="mt-20 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2" aria-label="文章导航"> <a href="/writing/dd-xiaocengxu/" class="group bg-bg p-5 transition-colors hover:bg-surface"> <span class="eyebrow">上一篇</span> <p class="mt-2 text-sm font-medium leading-snug tracking-tight text-fg transition-colors group-hover:text-accent"> DingDing小程序开发总结 </p> </a> <a href="/writing/react-cms-workflow/" class="group bg-bg p-5 text-left transition-colors hover:bg-surface sm:text-right"> <span class="eyebrow">下一篇</span> <p class="mt-2 text-sm font-medium leading-snug tracking-tight text-fg transition-colors group-hover:text-accent"> 聊聊用React去搭建一个CMS项目的流程 </p> </a> </nav> <p class="mt-10"> <a href="/writing/" class="link-underline text-sm text-muted transition-colors hover:text-fg">← 返回全部文章</a> </p> </div> <aside class="fixed left-[calc(50%_+_25rem)] top-24 hidden w-52 xl:block 2xl:static 2xl:left-auto 2xl:top-auto 2xl:w-full"> <nav class="max-h-[calc(100vh_-_8rem)] overflow-y-auto border-l border-line pl-6 2xl:sticky 2xl:top-24" aria-label="目录"> <p class="eyebrow mb-4">本文目录</p> <ul class="space-y-2.5 text-[13px] leading-snug"> <li class="pl-4"> <a href="#webpack5-基础踩坑记录-代码zip" class="text-muted transition-colors hover:text-fg"> Webpack5 基础踩坑记录 代码.zip </a> </li><li class="pl-4"> <a href="#webpack-plugin-功能" class="text-muted transition-colors hover:text-fg"> Webpack-plugin 功能 </a> </li><li class="pl-4"> <a href="#loader使用技巧-官方文档" class="text-muted transition-colors hover:text-fg"> Loader使用技巧 官方文档 </a> </li><li class="pl-4"> <a href="#css-处理" class="text-muted transition-colors hover:text-fg"> CSS 处理 </a> </li><li class="pl-4"> <a href="#用babel转义js文件" class="text-muted transition-colors hover:text-fg"> 用babel转义js文件 </a> </li><li class="pl-4"> <a href="#学习地址" class="text-muted transition-colors hover:text-fg"> 学习地址 </a> </li><li class="pl-4"> <a href="#写在最后" class="text-muted transition-colors hover:text-fg"> 写在最后 </a> </li> </ul> </nav> </aside> </div> </article>  </main> <footer class="mt-24 border-t border-line"> <div class="shell flex flex-col gap-3 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between"> <p>© 2017–2026 Yongtao</p> <div class="flex items-center gap-5"> <a href="https://github.com/taoaiyi1108" target="_blank" rel="noreferrer noopener" class="transition-colors hover:text-fg">
+GitHub
+</a> <a href="/search/" class="transition-colors hover:text-fg">搜索</a> <span class="hidden text-xs opacity-70 sm:inline">用 Astro 构建</span> </div> </div> </footer> </body></html>

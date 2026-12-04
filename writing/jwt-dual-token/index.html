@@ -1,0 +1,191 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v5.18.2"><title>JWT 双 Token 登录：accessToken 与 refreshToken 的分工 · Yongtao</title><meta name="description" content="登录后为什么返回 accessToken 和 refreshToken？记录双 Token 的职责、payload 设计、Redis 存储、刷新与撤销逻辑，以及多设备登录的处理。"><link rel="canonical" href="https://taoaiyi1108.github.io/writing/jwt-dual-token/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f0e0d"><meta property="og:type" content="article"><meta property="og:title" content="JWT 双 Token 登录：accessToken 与 refreshToken 的分工"><meta property="og:description" content="登录后为什么返回 accessToken 和 refreshToken？记录双 Token 的职责、payload 设计、Redis 存储、刷新与撤销逻辑，以及多设备登录的处理。"><meta property="og:url" content="https://taoaiyi1108.github.io/writing/jwt-dual-token/"><meta property="og:site_name" content="Yongtao"><meta property="og:locale" content="zh_CN"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="JWT 双 Token 登录：accessToken 与 refreshToken 的分工"><meta name="twitter:description" content="登录后为什么返回 accessToken 和 refreshToken？记录双 Token 的职责、payload 设计、Redis 存储、刷新与撤销逻辑，以及多设备登录的处理。"><!-- 在首帧之前确定主题，避免闪白 --><script>
+  (function () {
+    try {
+      const stored = localStorage.getItem('theme');
+      const dark = stored
+        ? stored === 'dark'
+        : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.classList.toggle('dark', dark);
+    } catch (_) {}
+  })();
+</script><link rel="stylesheet" href="/_astro/_slug_.8lElxe8e.css"></head> <body class="bg-bg text-fg font-sans"> <header class="sticky top-0 z-40 border-b border-line/70 bg-bg/80 backdrop-blur-xl"> <div class="shell flex h-16 items-center justify-between"> <a href="/" class="font-serif text-base tracking-tight text-fg sm:text-[1.15rem]" aria-label="Yongtao 首页"> Yongtao<span class="text-accent">.</span> </a> <nav class="flex items-center gap-0.5 sm:gap-2" aria-label="主导航"> <a href="/writing/" class="rounded-full px-2.5 py-1.5 text-sm transition-colors sm:px-3 text-muted hover:text-fg"> 写作 </a><a href="/life/" class="rounded-full px-2.5 py-1.5 text-sm transition-colors sm:px-3 text-muted hover:text-fg"> 日常 </a><a href="/about/" class="rounded-full px-2.5 py-1.5 text-sm transition-colors sm:px-3 text-muted hover:text-fg"> 关于 </a> <span class="mx-1 hidden h-4 w-px bg-line sm:block"></span> <button id="theme-toggle" type="button" aria-label="切换深浅色模式" class="grid h-8 w-8 place-items-center rounded-full text-muted transition-colors hover:text-fg"> <!-- moon --> <svg class="h-[17px] w-[17px] dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path> </svg> <!-- sun --> <svg class="hidden h-[17px] w-[17px] dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <circle cx="12" cy="12" r="4"></circle> <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"></path> </svg> </button> <script type="module">const e=document.documentElement,c=document.getElementById("theme-toggle");c?.addEventListener("click",()=>{const t=!e.classList.contains("dark");e.classList.toggle("dark",t);try{localStorage.setItem("theme",t?"dark":"light")}catch{}});</script> </nav> </div> </header> <main class="flex-1">  <article class="shell pt-14 sm:pt-20 2xl:max-w-[80rem] 2xl:px-8"> <div class="2xl:grid 2xl:gap-8 2xl:grid-cols-[11rem_minmax(0,48rem)_13rem]"> <aside class="hidden 2xl:block" aria-label="文章信息"> <div class="sticky top-24 border-r border-line pr-6"> <p class="eyebrow">写作</p> <dl class="mt-5 space-y-4"> <div> <dt class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+发布于
+</dt> <dd class="mt-1 text-sm text-fg"> <time datetime="2026-12-01T00:00:00.000Z">2026.12.01</time> </dd> </div>  <div> <dt class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+阅读
+</dt> <dd class="mt-1 text-sm text-fg"> 5 min
+</dd> </div> </dl> <div class="mt-6 border-t border-line pt-5"> <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+标签
+</p> <div class="mt-3 flex flex-wrap gap-2"> <a href="/tags/JWT/" class="rounded-full border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:border-accent/50 hover:text-accent"> JWT </a><a href="/tags/%E8%AE%A4%E8%AF%81/" class="rounded-full border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:border-accent/50 hover:text-accent"> 认证 </a><a href="/tags/Redis/" class="rounded-full border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:border-accent/50 hover:text-accent"> Redis </a> </div> </div> <a href="/writing/" class="mt-8 inline-flex text-sm text-muted transition-colors hover:text-fg">← 返回写作</a> </div> </aside> <div class="measure 2xl:mx-0 2xl:w-full"> <header class="reveal"> <div class="eyebrow flex flex-wrap items-center gap-2 2xl:hidden"> <span>写作</span> <span class="opacity-40">/</span> <time datetime="2026-12-01T00:00:00.000Z">2026.12.01</time>  </div> <h1 class="mt-5 text-[2rem] font-semibold leading-[1.25] tracking-[-0.025em] text-fg sm:text-[2.6rem] 2xl:mt-0"> JWT 双 Token 登录：accessToken 与 refreshToken 的分工 </h1> <p class="mt-4 text-[1.0625rem] leading-relaxed text-muted"> 登录后为什么返回 accessToken 和 refreshToken？记录双 Token 的职责、payload 设计、Redis 存储、刷新与撤销逻辑，以及多设备登录的处理。 </p> <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-muted 2xl:hidden"> <span>5 min read</span> <span class="h-3 w-px bg-line"></span> <a href="/tags/JWT/" class="transition-colors hover:text-accent"> JWT </a><a href="/tags/%E8%AE%A4%E8%AF%81/" class="transition-colors hover:text-accent"> 认证 </a><a href="/tags/Redis/" class="transition-colors hover:text-accent"> Redis </a> </div> </header> <div class="mt-12"> <div class="prose reveal reveal-1 min-w-0">  <p>登录接口通常返回两个 token：<code>accessToken</code> 和 <code>refreshToken</code>。只返回一个不行吗？</p>
+<p>可以，但会很难受：一个长期有效的 token 一旦泄露，在过期前都无法真正作废；一个短期 token 又会让用户频繁重新登录。双 Token 的本质，是把「日常请求」和「续期」分开。</p>
+<h2 id="两个-token-的分工">两个 Token 的分工</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>accessToken</th>
+<th>refreshToken</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>有效期</td>
+<td>短，通常 5–30 分钟</td>
+<td>长，通常 7–30 天</td>
+</tr>
+<tr>
+<td>使用场景</td>
+<td>每次业务请求</td>
+<td>只用于换取新的 accessToken</td>
+</tr>
+<tr>
+<td>是否存服务端</td>
+<td>可以不存，靠签名和过期时间校验</td>
+<td>必须存，支持撤销</td>
+</tr>
+<tr>
+<td>泄露后的影响</td>
+<td>时间窗口小</td>
+<td>时间窗口大，所以必须能吊销</td>
+</tr>
+</tbody>
+</table>
+<p>两者本身都是无状态 JWT，都自带过期时间；区别在于<strong>服务端是否保留一份可撤销的记录</strong>。</p>
+<h2 id="accesstoken">accessToken</h2>
+<p>accessToken 是短期凭证，payload 里通常放：</p>
+<ul>
+<li><code>userId</code>：用户标识</li>
+<li><code>tokenId</code>：一个 UUID，保证唯一性，也是 Redis 里的 key 组成部分</li>
+<li>其他非敏感信息：角色、租户等</li>
+</ul>
+<pre class="astro-code astro-code-themes github-light-default github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="js"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">import</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> jwt </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">from</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> 'jsonwebtoken'</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">const</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> jwtConfig</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> =</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  secret: process.env.</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">JWT_ACCESS_SECRET</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">,</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  refreshSecret: process.env.</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">JWT_REFRESH_SECRET</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">,</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  accessExpiresIn: </span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">'15m'</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">,</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  refreshExpiresIn: </span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">'7d'</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">,</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6E7781;--shiki-dark:#8B949E">/**</span></span>
+<span class="line"><span style="--shiki-light:#6E7781;--shiki-dark:#8B949E"> * 生成 Access Token</span></span>
+<span class="line"><span style="--shiki-light:#6E7781;--shiki-dark:#8B949E"> * </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">@param</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> {Object}</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> payload</span><span style="--shiki-light:#6E7781;--shiki-dark:#8B949E"> 要包含在 token 中的信息</span></span>
+<span class="line"><span style="--shiki-light:#6E7781;--shiki-dark:#8B949E"> * </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">@returns</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> {String}</span><span style="--shiki-light:#6E7781;--shiki-dark:#8B949E"> 签名后的 JWT</span></span>
+<span class="line"><span style="--shiki-light:#6E7781;--shiki-dark:#8B949E"> */</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">const</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> generateAccessToken</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> =</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> (</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">payload</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">) </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=></span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">  return</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> jwt.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">sign</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(payload, jwtConfig.secret, {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    expiresIn: jwtConfig.accessExpiresIn,</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  })</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<p><code>secret</code> 用于签名和验签，<code>expiresIn</code> 控制过期时间。accessToken 一般只放在内存或请求头里，不落持久化存储。</p>
+<h2 id="refreshtoken">refreshToken</h2>
+<p>refreshToken 是长期凭证，同样是无状态 JWT，但它的 payload 和 accessToken 类似，通常也带 <code>userId</code> 和 <code>tokenId</code>：</p>
+<pre class="astro-code astro-code-themes github-light-default github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="js"><code><span class="line"><span style="--shiki-light:#6E7781;--shiki-dark:#8B949E">/**</span></span>
+<span class="line"><span style="--shiki-light:#6E7781;--shiki-dark:#8B949E"> * 生成 Refresh Token</span></span>
+<span class="line"><span style="--shiki-light:#6E7781;--shiki-dark:#8B949E"> * </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">@param</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> {Object}</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> payload</span><span style="--shiki-light:#6E7781;--shiki-dark:#8B949E"> 要包含在 token 中的信息</span></span>
+<span class="line"><span style="--shiki-light:#6E7781;--shiki-dark:#8B949E"> * </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">@returns</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> {String}</span><span style="--shiki-light:#6E7781;--shiki-dark:#8B949E"> 签名后的 JWT</span></span>
+<span class="line"><span style="--shiki-light:#6E7781;--shiki-dark:#8B949E"> */</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">const</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> generateRefreshToken</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> =</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> (</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">payload</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">) </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=></span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">  return</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> jwt.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">sign</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(payload, jwtConfig.refreshSecret, {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    expiresIn: jwtConfig.refreshExpiresIn,</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  })</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<p>注意 accessToken 和 refreshToken 使用<strong>不同的 secret</strong>。这样即使其中一个泄露，也不能直接伪造另一个。</p>
+<h2 id="为什么-refreshtoken-必须存-redis">为什么 refreshToken 必须存 Redis</h2>
+<p>refreshToken 有效期长，一旦泄露，攻击者可以在很长时间内不断换取新的 accessToken。仅靠 JWT 本身，服务端无法主动让它失效——因为 JWT 是无状态的。</p>
+<p>所以服务端必须保存一份 refreshToken 的记录，通常放在 Redis：</p>
+<pre class="astro-code astro-code-themes github-light-default github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="js"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">const</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> key</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> =</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> `refresh:${</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">userId</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">}:${</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">tokenId</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">}`</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">await</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> redis.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">set</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  key,</span></span>
+<span class="line"><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">  JSON</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">stringify</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">({ device, createdAt: Date.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">now</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">() }),</span></span>
+<span class="line"><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">  'EX'</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">,</span></span>
+<span class="line"><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">  7</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> *</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> 24</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> *</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> 60</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> *</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> 60</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">,</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">)</span></span></code></pre>
+<p>key 里的 <code>tokenId</code> 来自 payload，保证每次登录都是唯一的一条记录。这样下面这些操作才有地方落脚：</p>
+<ul>
+<li>用户主动退出登录：删除对应 key</li>
+<li>设备丢失：删除该设备的 key</li>
+<li>修改密码 / 禁用账号：删除该用户所有 key</li>
+<li>发现异常登录：撤销指定 token</li>
+</ul>
+<p>如果没有这份记录，refreshToken 一旦签发，就只能等它自然过期。</p>
+<h2 id="刷新流程">刷新流程</h2>
+<pre class="astro-code astro-code-themes github-light-default github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>客户端                         服务端</span></span>
+<span class="line"><span>  |  POST /login                 |</span></span>
+<span class="line"><span>  | ---------------------------> |</span></span>
+<span class="line"><span>  |                              | 生成 accessToken + refreshToken</span></span>
+<span class="line"><span>  |                              | refreshToken 写入 Redis</span></span>
+<span class="line"><span>  | &#x3C;--------------------------- |</span></span>
+<span class="line"><span>  |                              |</span></span>
+<span class="line"><span>  |  请求业务接口（带 access）     |</span></span>
+<span class="line"><span>  | ---------------------------> |</span></span>
+<span class="line"><span>  |  401 access 过期              |</span></span>
+<span class="line"><span>  | &#x3C;--------------------------- |</span></span>
+<span class="line"><span>  |                              |</span></span>
+<span class="line"><span>  |  POST /refresh（带 refresh）  |</span></span>
+<span class="line"><span>  | ---------------------------> |</span></span>
+<span class="line"><span>  |                              | 验签 + 查 Redis + 检查是否撤销</span></span>
+<span class="line"><span>  |                              | 通过则签发新 accessToken</span></span>
+<span class="line"><span>  | &#x3C;--------------------------- |</span></span>
+<span class="line"><span>  |  重试原请求                   |</span></span></code></pre>
+<p>刷新时至少要检查三件事：</p>
+<ol>
+<li>JWT 签名是否有效、是否过期</li>
+<li>Redis 中是否存在 <code>refresh:{userId}:{tokenId}</code></li>
+<li>这条记录是否被标记撤销（通常直接看 key 是否存在）</li>
+</ol>
+<p>三项都通过，才签发新的 accessToken。更稳妥的做法是<strong>刷新令牌轮换</strong>：每次刷新时删除旧 key，生成新的 refreshToken 并写入 Redis；旧 token 再被使用就直接拒绝。</p>
+<h2 id="多设备登录">多设备登录</h2>
+<p><code>tokenId</code> 的作用在这里体现得最明显：每次登录生成一个独立的 UUID，Redis 里就是一条独立的记录。</p>
+<ul>
+<li>一台设备一个 key，互不影响</li>
+<li>退出某一台设备，只删对应 key</li>
+<li>「退出所有设备」按 <code>refresh:{userId}:*</code> 扫描删除，生产环境用 <code>SCAN</code>，不要用 <code>KEYS</code></li>
+</ul>
+<p>这样同一账号可以在手机、平板、电脑同时登录，也可以精确地踢掉某一台设备。</p>
+<h2 id="前端侧怎么配合">前端侧怎么配合</h2>
+<p>推荐的做法：</p>
+<ul>
+<li>accessToken 放内存，随请求头 <code>Authorization: Bearer &#x3C;token></code> 发送</li>
+<li>refreshToken 放 <code>httpOnly + Secure + SameSite</code> 的 Cookie，避免被 XSS 直接读取</li>
+<li>响应拦截器里处理 401：只发起一次 refresh，其他并发请求排队等待，刷新成功后重试</li>
+</ul>
+<pre class="astro-code astro-code-themes github-light-default github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="js"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">let</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> refreshing </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> null</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">axios.interceptors.response.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">use</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  (</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">response</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">) </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=></span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> response,</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">  async</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> (</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">error</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">) </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=></span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    const</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> { </span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">config</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, </span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">response</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> } </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> error</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    if</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> (response?.status </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">!==</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> 401</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> ||</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> config._retry) </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">throw</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> error</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    config._retry </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> true</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    refreshing </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">||=</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> axios</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">      .</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">post</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">'/auth/refresh'</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, {}, { withCredentials: </span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">true</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> })</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">      .</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">finally</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(() </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=></span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">        refreshing </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> null</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">      })</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    await</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> refreshing</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    return</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> axios</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(config)</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">  },</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">)</span></span></code></pre>
+<p>注意 <code>_retry</code> 标记，避免刷新接口本身返回 401 时进入死循环。</p>
+<h2 id="几个注意点">几个注意点</h2>
+<ul>
+<li><strong>JWT 的 payload 不是加密的</strong>，只是 Base64 编码，不要放密码、手机号等敏感信息</li>
+<li>accessToken 和 refreshToken 用不同的 secret</li>
+<li>全站 HTTPS；refreshToken 不要放 <code>localStorage</code>，除非你明确接受 XSS 风险</li>
+<li>refreshToken 轮换后，旧 token 应立即失效；如果检测到旧 token 被重复使用，可以判定为泄露并撤销整条令牌链</li>
+<li>JWT 过期时间依赖服务器时钟，部署时确认机器时间同步</li>
+<li>refreshToken 是否泄露，逻辑上无法自动判断；设备丢失、密码修改、强制登出这些操作必须提供手动撤销入口</li>
+</ul>
+<h2 id="小结">小结</h2>
+<p>双 Token 的核心不是「两个 JWT」，而是<strong>把短期的无状态凭证和长期的可撤销凭证分开</strong>：</p>
+<ul>
+<li>accessToken 负责日常请求，短、无状态、丢了影响有限</li>
+<li>refreshToken 负责续期，长、服务端有记录、可以随时撤销</li>
+<li><code>tokenId</code> 让多设备登录和精确踢人成为可能</li>
+<li>轮换 + Redis + HTTPS，是把风险压到可控范围的几个关键点</li>
+</ul>  </div> </div> <nav class="mt-20 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2" aria-label="文章导航"> <a href="/writing/frontend-cors-notes/" class="group bg-bg p-5 transition-colors hover:bg-surface"> <span class="eyebrow">上一篇</span> <p class="mt-2 text-sm font-medium leading-snug tracking-tight text-fg transition-colors group-hover:text-accent"> 对于前端跨域问题个人的一些见解 </p> </a> <a href="/writing/excel-export/" class="group bg-bg p-5 text-left transition-colors hover:bg-surface sm:text-right"> <span class="eyebrow">下一篇</span> <p class="mt-2 text-sm font-medium leading-snug tracking-tight text-fg transition-colors group-hover:text-accent"> 前端导出 Excel：一个支持多级表头的 ExcelJS 封装 </p> </a> </nav> <p class="mt-10"> <a href="/writing/" class="link-underline text-sm text-muted transition-colors hover:text-fg">← 返回全部文章</a> </p> </div> <aside class="fixed left-[calc(50%_+_25rem)] top-24 hidden w-52 xl:block 2xl:static 2xl:left-auto 2xl:top-auto 2xl:w-full"> <nav class="max-h-[calc(100vh_-_8rem)] overflow-y-auto border-l border-line pl-6 2xl:sticky 2xl:top-24" aria-label="目录"> <p class="eyebrow mb-4">本文目录</p> <ul class="space-y-2.5 text-[13px] leading-snug"> <li class> <a href="#两个-token-的分工" class="text-muted transition-colors hover:text-fg"> 两个 Token 的分工 </a> </li><li class> <a href="#accesstoken" class="text-muted transition-colors hover:text-fg"> accessToken </a> </li><li class> <a href="#refreshtoken" class="text-muted transition-colors hover:text-fg"> refreshToken </a> </li><li class> <a href="#为什么-refreshtoken-必须存-redis" class="text-muted transition-colors hover:text-fg"> 为什么 refreshToken 必须存 Redis </a> </li><li class> <a href="#刷新流程" class="text-muted transition-colors hover:text-fg"> 刷新流程 </a> </li><li class> <a href="#多设备登录" class="text-muted transition-colors hover:text-fg"> 多设备登录 </a> </li><li class> <a href="#前端侧怎么配合" class="text-muted transition-colors hover:text-fg"> 前端侧怎么配合 </a> </li><li class> <a href="#几个注意点" class="text-muted transition-colors hover:text-fg"> 几个注意点 </a> </li><li class> <a href="#小结" class="text-muted transition-colors hover:text-fg"> 小结 </a> </li> </ul> </nav> </aside> </div> </article>  </main> <footer class="mt-24 border-t border-line"> <div class="shell flex flex-col gap-3 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between"> <p>© 2017–2026 Yongtao</p> <div class="flex items-center gap-5"> <a href="https://github.com/taoaiyi1108" target="_blank" rel="noreferrer noopener" class="transition-colors hover:text-fg">
+GitHub
+</a> <a href="/search/" class="transition-colors hover:text-fg">搜索</a> <span class="hidden text-xs opacity-70 sm:inline">用 Astro 构建</span> </div> </div> </footer> </body></html>
