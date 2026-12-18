@@ -1,0 +1,220 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v5.18.2"><title>开闭原则（OCP）：加一门语言，要改几个文件？ · Yongtao</title><meta name="description" content="用一个最小的 Java Demo 讲清楚开闭原则：接口、实现、依赖注入，以及为什么新增语言只需要加一个文件。"><link rel="canonical" href="https://taoaiyi1108.github.io/writing/open-closed-principle/"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfaf8"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f0e0d"><meta property="og:type" content="article"><meta property="og:title" content="开闭原则（OCP）：加一门语言，要改几个文件？"><meta property="og:description" content="用一个最小的 Java Demo 讲清楚开闭原则：接口、实现、依赖注入，以及为什么新增语言只需要加一个文件。"><meta property="og:url" content="https://taoaiyi1108.github.io/writing/open-closed-principle/"><meta property="og:site_name" content="Yongtao"><meta property="og:locale" content="zh_CN"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="开闭原则（OCP）：加一门语言，要改几个文件？"><meta name="twitter:description" content="用一个最小的 Java Demo 讲清楚开闭原则：接口、实现、依赖注入，以及为什么新增语言只需要加一个文件。"><!-- 在首帧之前确定主题，避免闪白 --><script>
+  (function () {
+    try {
+      const stored = localStorage.getItem('theme');
+      const dark = stored
+        ? stored === 'dark'
+        : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.classList.toggle('dark', dark);
+    } catch (_) {}
+  })();
+</script><link rel="stylesheet" href="/_astro/_slug_.LvTbetF3.css"></head> <body class="bg-bg text-fg font-sans"> <header class="sticky top-0 z-40 border-b border-line/70 bg-bg/80 backdrop-blur-xl"> <div class="shell flex h-16 items-center justify-between"> <a href="/" class="font-serif text-base tracking-tight text-fg sm:text-[1.15rem]" aria-label="Yongtao 首页"> Yongtao<span class="text-accent">.</span> </a> <nav class="flex items-center gap-0.5 sm:gap-2" aria-label="主导航"> <a href="/writing/" class="rounded-full px-2.5 py-1.5 text-sm transition-colors sm:px-3 text-muted hover:text-fg"> 写作 </a><a href="/life/" class="rounded-full px-2.5 py-1.5 text-sm transition-colors sm:px-3 text-muted hover:text-fg"> 日常 </a><a href="/about/" class="rounded-full px-2.5 py-1.5 text-sm transition-colors sm:px-3 text-muted hover:text-fg"> 关于 </a> <span class="mx-1 hidden h-4 w-px bg-line sm:block"></span> <button id="theme-toggle" type="button" aria-label="切换深浅色模式" class="grid h-8 w-8 place-items-center rounded-full text-muted transition-colors hover:text-fg"> <!-- moon --> <svg class="h-[17px] w-[17px] dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path> </svg> <!-- sun --> <svg class="hidden h-[17px] w-[17px] dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <circle cx="12" cy="12" r="4"></circle> <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"></path> </svg> </button> <script type="module">const e=document.documentElement,c=document.getElementById("theme-toggle");c?.addEventListener("click",()=>{const t=!e.classList.contains("dark");e.classList.toggle("dark",t);try{localStorage.setItem("theme",t?"dark":"light")}catch{}});</script> </nav> </div> </header> <main class="flex-1">  <article class="shell pt-14 sm:pt-20 2xl:max-w-[76rem] 2xl:px-8"> <div class="2xl:grid 2xl:gap-8 2xl:grid-cols-[11rem_minmax(0,42rem)_13rem] 2xl:justify-between"> <aside class="hidden 2xl:block" aria-label="文章信息"> <div class="sticky top-24 border-r border-line pr-6"> <p class="eyebrow">写作</p> <dl class="mt-5 space-y-4"> <div> <dt class="font-mono text-xs uppercase tracking-[0.12em] text-muted">
+发布于
+</dt> <dd class="mt-1 text-sm text-fg"> <time datetime="2026-12-08T00:00:00.000Z">2026.12.08</time> </dd> </div>  <div> <dt class="font-mono text-xs uppercase tracking-[0.12em] text-muted">
+阅读
+</dt> <dd class="mt-1 text-sm text-fg"> 5 min
+</dd> </div> </dl> <div class="mt-6 border-t border-line pt-5"> <p class="font-mono text-xs uppercase tracking-[0.12em] text-muted">
+标签
+</p> <div class="mt-3 flex flex-wrap gap-2"> <a href="/tags/Java/" class="rounded-full border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:border-accent/50 hover:text-accent"> Java </a><a href="/tags/%E8%AE%BE%E8%AE%A1%E5%8E%9F%E5%88%99/" class="rounded-full border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:border-accent/50 hover:text-accent"> 设计原则 </a><a href="/tags/SOLID/" class="rounded-full border border-line px-2.5 py-1 text-xs text-muted transition-colors hover:border-accent/50 hover:text-accent"> SOLID </a> </div> </div> <a href="/writing/" class="mt-8 inline-flex text-sm text-muted transition-colors hover:text-fg">← 返回写作</a> </div> </aside> <div class="measure 2xl:mx-0 2xl:w-full"> <header class="reveal"> <div class="eyebrow flex flex-wrap items-center gap-2 2xl:hidden"> <span>写作</span> <span class="opacity-40">/</span> <time datetime="2026-12-08T00:00:00.000Z">2026.12.08</time>  </div> <h1 class="mt-5 text-[2rem] font-semibold leading-[1.25] tracking-[-0.025em] text-fg sm:text-[2.6rem] 2xl:mt-0"> 开闭原则（OCP）：加一门语言，要改几个文件？ </h1> <p class="mt-4 text-[0.9375rem] leading-relaxed text-muted"> 用一个最小的 Java Demo 讲清楚开闭原则：接口、实现、依赖注入，以及为什么新增语言只需要加一个文件。 </p> <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs uppercase tracking-[0.12em] text-muted 2xl:hidden"> <span>5 min read</span> <span class="h-3 w-px bg-line"></span> <a href="/tags/Java/" class="transition-colors hover:text-accent"> Java </a><a href="/tags/%E8%AE%BE%E8%AE%A1%E5%8E%9F%E5%88%99/" class="transition-colors hover:text-accent"> 设计原则 </a><a href="/tags/SOLID/" class="transition-colors hover:text-accent"> SOLID </a> </div> </header> <div class="mt-12"> <div class="prose reveal reveal-1 min-w-0">  <p>开闭原则（Open/Closed Principle）是 SOLID 里的 O：<strong>对扩展开放，对修改关闭</strong>。</p>
+<ul>
+<li>对扩展开放：需求变化时，通过<strong>新增代码</strong>来满足</li>
+<li>对修改关闭：已经写好、已经测过的老代码，尽量不动</li>
+</ul>
+<p>听起来有点抽象，先看一个最小的例子：一个问候服务，支持中文、英文、法文。</p>
+<h2 id="插座比喻">插座比喻</h2>
+<pre class="astro-code astro-code-themes github-light-default github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>墙里的线路（老代码）  ────  插座（接口）  ────  电器（实现类）</span></span></code></pre>
+<ul>
+<li>插座孔的形状一旦定好 = 接口定义好</li>
+<li>想买个新电器，直接插上去就能用 = 新增实现类</li>
+<li>全程不用砸墙重新布线 = 不改动老代码</li>
+</ul>
+<p>如果每买一个新电器都要重新装修一次墙，那才是灾难。开闭原则就是让你「多买个电器」，而不是「重新装修一次墙」。</p>
+<h2 id="demo-的结构">Demo 的结构</h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>角色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Greeter.java</code></td>
+<td>接口，定义「能做什么」</td>
+</tr>
+<tr>
+<td><code>ChineseGreeter.java</code></td>
+<td>实现：中文问候</td>
+</tr>
+<tr>
+<td><code>EnglishGreeter.java</code></td>
+<td>实现：英文问候</td>
+</tr>
+<tr>
+<td><code>FrenchGreeter.java</code></td>
+<td>实现：法语问候（后期新增）</td>
+</tr>
+<tr>
+<td><code>HelloService.java</code></td>
+<td>使用者，只依赖接口</td>
+</tr>
+<tr>
+<td><code>OcpDemo.java</code></td>
+<td>运行入口</td>
+</tr>
+</tbody>
+</table>
+<p>关系很关键：<code>HelloService</code> 只认识 <code>Greeter</code>，完全不认识具体实现类。</p>
+<pre class="astro-code astro-code-themes github-light-default github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>HelloService ──依赖──► Greeter</span></span>
+<span class="line"><span>                          ▲</span></span>
+<span class="line"><span>              ┌───────────┼───────────┐</span></span>
+<span class="line"><span>       ChineseGreeter  EnglishGreeter  FrenchGreeter</span></span></code></pre>
+<p>箭头只指向接口，不指向具体类，这就是开闭原则的支点。</p>
+<h2 id="接口定义契约">接口：定义契约</h2>
+<pre class="astro-code astro-code-themes github-light-default github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">public</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> interface</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> Greeter</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    String </span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">greet</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(String </span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">name</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">);</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<p>只声明「问候这件事要做成什么样」，不关心具体怎么问候。这就是插座孔的形状，也是所有实现类共同遵守的契约。</p>
+<h2 id="实现类各自怎么做">实现类：各自怎么做</h2>
+<pre class="astro-code astro-code-themes github-light-default github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">public</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> class</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> ChineseGreeter</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> implements</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> Greeter</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    public</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> String </span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">greet</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(String </span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">name</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">) {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">        return</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> "你好, "</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> +</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> name;</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    }</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">public</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> class</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> EnglishGreeter</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> implements</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> Greeter</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    public</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> String </span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">greet</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(String </span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">name</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">) {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">        return</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> "Hello, "</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> +</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> name;</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    }</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">public</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> class</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> FrenchGreeter</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> implements</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> Greeter</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    public</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> String </span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">greet</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(String </span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">name</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">) {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">        return</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> "Bonjour, "</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> +</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> name;</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    }</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<p>每个类只负责自己的语言，互相之间没有牵连。改中文的措辞，不会影响英文。</p>
+<h2 id="使用者依赖抽象而不是具体">使用者：依赖抽象，而不是具体</h2>
+<pre class="astro-code astro-code-themes github-light-default github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">public</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> class</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> HelloService</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    private</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> final</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> Greeter</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> greeter;          </span><span style="--shiki-light:#6E7781;--shiki-dark:#8B949E">// 类型是接口，不是 ChineseGreeter</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    public</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> HelloService</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(Greeter </span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">greeter</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">) {  </span><span style="--shiki-light:#6E7781;--shiki-dark:#8B949E">// 谁来实现，外面说了算</span></span>
+<span class="line"><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF">        this</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">.greeter </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">=</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> greeter;</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    }</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    public</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> String </span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">sayHello</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(String </span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">name</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">) {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">        return</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> greeter.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">greet</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(name);         </span><span style="--shiki-light:#6E7781;--shiki-dark:#8B949E">// 只管调用，不管细节</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    }</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<p>三行重点：</p>
+<ol>
+<li>字段声明成 <code>Greeter</code>（接口），而不是某个具体类</li>
+<li>通过构造方法把实现传进来，这就是依赖注入</li>
+<li><code>sayHello</code> 里没有 <code>if / else</code>，没有判断「这是中文还是英文」</li>
+</ol>
+<p>以后再来 100 种语言，这个文件一个字都不用改。</p>
+<h2 id="运行">运行</h2>
+<pre class="astro-code astro-code-themes github-light-default github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">public</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> class</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> OcpDemo</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    public</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> static</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> void</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> main</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">String</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">[] </span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">args</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">) {</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">        System.out.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">println</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">new</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> HelloService</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">new</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> ChineseGreeter</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">()).</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">sayHello</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">"小明"</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">));</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">        System.out.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">println</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">new</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> HelloService</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">new</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> EnglishGreeter</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">()).</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">sayHello</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">"Tom"</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">));</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">        System.out.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">println</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">new</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> HelloService</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">new</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> FrenchGreeter</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">()).</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">sayHello</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">"Marie"</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">));</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    }</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<p>输出：</p>
+<pre class="astro-code astro-code-themes github-light-default github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>你好, 小明</span></span>
+<span class="line"><span>Hello, Tom</span></span>
+<span class="line"><span>Bonjour, Marie</span></span></code></pre>
+<p>同一个 <code>HelloService</code>，塞进不同的 <code>Greeter</code>，就得到不同的行为。任何实现都能替换接口而不引发错误，这个特性叫<strong>里氏替换</strong>，是开闭原则的地基。</p>
+<h2 id="加一门语言要改几个文件">加一门语言，要改几个文件</h2>
+<p>假设产品要求支持日语：</p>
+<pre class="astro-code astro-code-themes github-light-default github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="--shiki-light:#6E7781;--shiki-dark:#8B949E">// 只需要新增这一个文件</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">public</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> class</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> JapaneseGreeter</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> implements</span><span style="--shiki-light:#0550AE;--shiki-dark:#79C0FF"> Greeter</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    public</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> String </span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">greet</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(String </span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">name</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">) {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">        return</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> "こんにちは, "</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> +</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> name;</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    }</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<p>然后在 <code>main</code> 里加一行调用即可。改动统计：<strong>新增 1 个文件，修改 0 个已有实现类。</strong> <code>HelloService</code>、其他三个 Greeter 全部原封不动。</p>
+<h2 id="反面写法">反面写法</h2>
+<p>如果把 <code>HelloService</code> 写成这样，就是违反开闭原则：</p>
+<pre class="astro-code astro-code-themes github-light-default github-dark-default" style="--shiki-light:#1f2328;--shiki-dark:#e6edf3;--shiki-light-bg:#ffffff;--shiki-dark-bg:#0d1117; overflow-x: auto;" tabindex="0" data-language="java"><code><span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">public</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> class</span><span style="--shiki-light:#953800;--shiki-dark:#FFA657"> HelloService</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">    public</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> String </span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">sayHello</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(String </span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">lang</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">, String </span><span style="--shiki-light:#953800;--shiki-dark:#FFA657">name</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">) {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">        if</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> (</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">"zh"</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">equals</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(lang)) {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">            return</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> "你好, "</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> +</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> name;</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">        } </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">else</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> if</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> (</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">"en"</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">equals</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(lang)) {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">            return</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> "Hello, "</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> +</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> name;</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">        } </span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">else</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> if</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> (</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">"fr"</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">.</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF">equals</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(lang)) {</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">            return</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF"> "Bonjour, "</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> +</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> name;</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">        }</span></span>
+<span class="line"><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72">        throw</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> new</span><span style="--shiki-light:#8250DF;--shiki-dark:#D2A8FF"> IllegalArgumentException</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">(</span><span style="--shiki-light:#0A3069;--shiki-dark:#A5D6FF">"不支持: "</span><span style="--shiki-light:#CF222E;--shiki-dark:#FF7B72"> +</span><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3"> lang);</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">    }</span></span>
+<span class="line"><span style="--shiki-light:#1F2328;--shiki-dark:#E6EDF3">}</span></span></code></pre>
+<p>每加一种语言，都要：</p>
+<ol>
+<li>修改这个类，加一个 <code>else if</code> 分支</li>
+<li>担心自己是不是把别人的分支碰坏了</li>
+<li>把全部语言重新测试一遍，因为老逻辑被改动了</li>
+<li>这个 <code>if-else</code> 越来越长，最后没人敢动</li>
+</ol>
+<p>对比一下：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>反面写法</th>
+<th>接口 + 实现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>加一种语言</td>
+<td>改老类，加分支</td>
+<td>新增一个类</td>
+</tr>
+<tr>
+<td>老代码是否被动过</td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr>
+<td>回归测试范围</td>
+<td>全部语言</td>
+<td>只测新语言</td>
+</tr>
+<tr>
+<td>多人协作</td>
+<td>都改同一文件，易冲突</td>
+<td>各写各的文件</td>
+</tr>
+<tr>
+<td>逻辑增长</td>
+<td><code>if-else</code> 无限膨胀</td>
+<td>保持平稳</td>
+</tr>
+</tbody>
+</table>
+<h2 id="三个容易踩的坑">三个容易踩的坑</h2>
+<ol>
+<li><strong>误以为「绝对不能改代码」</strong>
+开闭原则不是禁令，而是一种倾向：让改动尽量集中在新代码上，而不是散布在老代码里。真正要重构时，该改还得改。</li>
+<li><strong>过度设计</strong>
+不要为「未来可能的需求」提前定义十个接口。只有一个行为确实会有多种实现时，才值得抽象。这个 Demo 里「问候」有不同语言，所以抽象是合理的。</li>
+<li><strong>接口抽得太粗或太细</strong>
+<code>Greeter</code> 只有一个方法，恰到好处。别把它写成 <code>greet() + bow() + sendGift()</code>，那样每个实现都得被迫处理无关逻辑。</li>
+</ol>
+<h2 id="自测一下">自测一下</h2>
+<ol>
+<li>新增 <code>KoreanGreeter</code>，在 <code>main</code> 里打印一句韩语。
+预期：只加 1 个文件 + 1 行调用，<code>HelloService</code> 不动。</li>
+<li>故意把 <code>HelloService</code> 的字段类型从 <code>Greeter</code> 改成 <code>ChineseGreeter</code>，观察编译报错。
+体会：一旦依赖具体类，「扩展」的门就被焊死了。</li>
+</ol>
+<h2 id="小结">小结</h2>
+<blockquote>
+<p>好的设计，是让新增需求变成「添加文件」，而不是「修改文件」。</p>
+</blockquote>
+<p>开闭原则的核心不是「不能改」，而是<strong>把变化隔离在新代码里</strong>。接口负责稳定，实现负责变化，依赖注入把两者接起来。</p>  </div> </div> <nav class="mt-20 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2" aria-label="文章导航"> <a href="/writing/2026-12-04/" class="group bg-bg p-5 transition-colors hover:bg-surface"> <span class="eyebrow">上一篇</span> <p class="mt-2 text-sm font-medium leading-snug tracking-tight text-fg transition-colors group-hover:text-accent"> JS 事件循环：宏任务与微任务的执行顺序 </p> </a> <a href="/writing/factory-pattern-and-reflection/" class="group bg-bg p-5 text-left transition-colors hover:bg-surface sm:text-right"> <span class="eyebrow">下一篇</span> <p class="mt-2 text-sm font-medium leading-snug tracking-tight text-fg transition-colors group-hover:text-accent"> 简单工厂 + 反射：给个名字就能造对象 </p> </a> </nav> <p class="mt-10"> <a href="/writing/" class="link-underline text-sm text-muted transition-colors hover:text-fg">← 返回全部文章</a> </p> </div> <aside class="fixed left-[calc(50%_+_22rem)] top-24 hidden w-52 xl:block 2xl:static 2xl:left-auto 2xl:top-auto 2xl:w-full"> <nav class="max-h-[calc(100vh_-_8rem)] overflow-y-auto border-l border-line pl-6 2xl:sticky 2xl:top-24" aria-label="目录"> <p class="eyebrow mb-4">本文目录</p> <ul class="space-y-2.5 text-[13px] leading-snug"> <li class> <a href="#插座比喻" class="text-muted transition-colors hover:text-fg"> 插座比喻 </a> </li><li class> <a href="#demo-的结构" class="text-muted transition-colors hover:text-fg"> Demo 的结构 </a> </li><li class> <a href="#接口定义契约" class="text-muted transition-colors hover:text-fg"> 接口：定义契约 </a> </li><li class> <a href="#实现类各自怎么做" class="text-muted transition-colors hover:text-fg"> 实现类：各自怎么做 </a> </li><li class> <a href="#使用者依赖抽象而不是具体" class="text-muted transition-colors hover:text-fg"> 使用者：依赖抽象，而不是具体 </a> </li><li class> <a href="#运行" class="text-muted transition-colors hover:text-fg"> 运行 </a> </li><li class> <a href="#加一门语言要改几个文件" class="text-muted transition-colors hover:text-fg"> 加一门语言，要改几个文件 </a> </li><li class> <a href="#反面写法" class="text-muted transition-colors hover:text-fg"> 反面写法 </a> </li><li class> <a href="#三个容易踩的坑" class="text-muted transition-colors hover:text-fg"> 三个容易踩的坑 </a> </li><li class> <a href="#自测一下" class="text-muted transition-colors hover:text-fg"> 自测一下 </a> </li><li class> <a href="#小结" class="text-muted transition-colors hover:text-fg"> 小结 </a> </li> </ul> </nav> </aside> </div> </article>  </main> <footer class="mt-24 border-t border-line"> <div class="shell flex flex-col gap-3 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between"> <p>© 2017–2026 Yongtao</p> <div class="flex items-center gap-5"> <a href="https://github.com/taoaiyi1108" target="_blank" rel="noreferrer noopener" class="transition-colors hover:text-fg">
+GitHub
+</a> <a href="/search/" class="transition-colors hover:text-fg">搜索</a> <span class="hidden text-xs opacity-70 sm:inline">用 Astro 构建</span> </div> </div> </footer> </body></html>
